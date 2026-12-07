@@ -1,0 +1,37 @@
+# Dipakai dengan Python 3.14. Pasang dengan: pip install -r requirements.txt
+#
+# Baris --extra-index-url membuat pip mengambil torch versi CUDA 12.6 (GPU NVIDIA)
+# di Windows dan Linux. Laptop tanpa GPU NVIDIA tetap bisa memakai file ini,
+# notebook otomatis berjalan di CPU.
+--extra-index-url https://download.pytorch.org/whl/cu126
+
+# Model pretrained dan embedding
+torch==2.14.1
+torchvision==0.29.1
+timm==1.0.31
+transformers==5.24.0          # V-JEPA 2 (facebook/vjepa2-vitl-fpc64-256, lisensi MIT)
+ultralytics==8.4.215          # YOLO untuk kotak orang (lisensi AGPL-3.0)
+
+# Titik tubuh MediaPipe. mediapipe sendiri dipasang terpisah, supaya tidak ikut
+# memasang opencv-contrib-python 5 di samping opencv-python di bawah:
+#   pip install --no-deps mediapipe==1.2.3
+absl-py==2.5.1
+flatbuffers==25.12.19
+sounddevice==0.5.6
+lightgbm==4.7.0
+
+# Baca video dan frame
+opencv-python==4.14.0.94
+pillow==13.0.0
+
+# Data dan model klasik
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Menjalankan notebook
+notebook==7.6.5
+ipykernel==7.4.0
+ipywidgets==8.1.9
+nbconvert==7.17.2

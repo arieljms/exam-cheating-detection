@@ -1,0 +1,41 @@
+id,tanggal,deskripsi,cv_f1_macro,threshold,skor_lb
+exp01,2026-11-17,resnet50.a1_in1k beku (rata-rata 10 dari 30 frame) + StandardScaler + LogisticRegression C=1,0.5679,0.50,0.5745
+exp02,2026-11-17,"resnet50.a1_in1k beku per frame (30 frame), fitur gabungan + StandardScaler + LogisticRegression C=1",0.5710,0.50,
+exp03,2026-11-17,"resnet50.a1_in1k beku (rata-rata 10 dari 30 frame) + StandardScaler + LogisticRegression C=1, dilatih 8 kelas perilaku lalu peluang 4 kelas cheat dijumlahkan",0.5322,0.50,
+exp04,2026-11-17,"vit_small_patch14_dinov2 beku, seluruh frame 392x224, rata-rata 10 frame, fitur patch + StandardScaler + LogisticRegression C=1",0.5778,0.50,0.5142
+exp05,2026-11-17,"yolo11n kotak orang per klip + vit_small_patch14_dinov2 beku 336x336, rata-rata 10 frame, fitur patch + StandardScaler + LogisticRegression C=1",0.5948,0.50,0.5108
+exp06,2026-11-17,"yolo11n kotak orang + vit_small_patch14_dinov2 beku 336x336, 10 frame patch, model waktu rata (dim 128, dropout 0.3, 30 epoch, AdamW lr 0.001)",0.6084,0.50,0.5641
+exp07,2026-11-17,ensemble rata-rata peluang 50:50: exp01 (resnet50 + logreg) dan exp06 (yolo + dinov2s area orang + MLP),0.5874,0.50,
+exp08,2026-11-17,"yolo11n kotak orang + vit_base_patch14_dinov2 beku 336x336, 10 frame patch, MLP rata (dim 128, dropout 0.3, 30 epoch, AdamW lr 0.001)",0.5905,0.50,
+exp09,2026-11-17,"mediapipe pose (area orang yolo, 10 frame) + fitur titik tubuh 286 kolom, varian lgbm_exp06",0.6169,0.50,
+exp10,2026-11-18,"mediapipe pose v2 (batas 0.2, potongan yolo +25%, 30 frame) + fitur titik tubuh 286 kolom + lightgbm, varian lgbm30_exp06",0.6174,0.50,0.5831
+exp11,2026-11-18,"mediapipe pose v2 (10 frame) + fitur titik tubuh 286 kolom + catboost (depth 4, 500 iterasi), varian cat10_exp06",0.6185,0.50,
+exp12,2026-11-18,"mlp exp06 + sudut kamera tebakan (varian tanda_sudut), digabung 50:50 dengan pose exp10, varian tanda_sudut_pose",0.6093,0.50,
+exp13,2026-11-18,"exp10 (mlp gambar + lgbm pose 30 frame) dengan data latih semua (batas 0.45) dan fitur pose baru, varian semua_baru",0.6180,0.50,
+exp15,2026-11-18,"exp10 (mlp gambar + lgbm pose 30 frame) dilatih ulang dengan label per klip otomatis (jarak embedding ke 4 klip awal video, rasio 0.5), bobot kelas seimbang",0.7043,0.50,0.6743
+exp16,2026-11-19,"fine-tune mvit_v2_s kinetics400 (16 frame, potongan area orang 224x224, kepala bantu 8 perilaku, 8 epoch) dengan label per klip otomatis exp15 + pos_weight, digabung 50:50 dengan exp15; baru fold 0",0.8245,0.50,0.7724
+exp17,2026-11-20,"exp15 (mlp gambar + lgbm pose 30 frame) dilatih ulang dengan label per klip dari anotasi manual tim (tab anotasi, subjek 1 suara terbanyak kalibrasi, minimal 15/30 frame)",0.7279,0.50,0.7929
+exp18,2026-11-20,"fine-tune mvit_v2_s kinetics400 seperti exp16 (16 frame, potongan area orang 224x224, kepala bantu 8 perilaku, 8 epoch, pos_weight) dengan label per klip tim exp17, digabung 50:50 dengan exp17; baru fold 0",0.8333,0.50,0.7861
+exp19,2026-11-20,"exp18 + bobot loss 2 untuk klip pengecoh (klip label 0 di video cheat, pos_weight dari jumlah bobot) + 12 epoch; digabung 50:50 dengan exp17; baru fold 0",0.8492,0.50,0.7658
+exp20,2026-11-20,exp17 (mlp gambar + lgbm pose 30 frame) dilatih ulang dengan label final per klip,0.7414,0.50,
+exp21,2026-11-21,"exp20 dengan embedding DINOv2 area orang dari ke-30 frame (FAQ Day 9 #18), label final per klip",0.7395,0.50,
+exp22,2026-11-21,"fine-tune mvit_v2_s 30 frame (dua jendela genap/ganjil, FAQ Day 9 #18), frame train dari jpg laptop (dataset exam-frames), label final per klip; submission: model fold 0 digabung 50:50 dengan exp21",0.8536,0.50,0.7987
+exp23,2026-11-22,"exp21 (gambar dinov2 30 frame + pose) dengan label FAQ Day 10 hasil cek tim: 316 klip Using_Smartwatch/Reading_Hidden_Notes diganti, termasuk 280 klip ragu (R1-R12) sesuai jawaban sheet",0.7424,0.50,0.7891
+exp24,2026-11-22,exp21 (gambar dinov2 30 frame + pose) dengan label FAQ Day 10 hanya untuk 36 klip yakin; 280 klip ragu tetap label final lama,0.7318,0.50,
+exp26,2026-11-22,"exp21 + fitur wajah MediaPipe 30 frame (arah mata eyeLook, kedip, alis, sudut kepala yaw/pitch/roll, porsi frame dengan wajah) di model pose LightGBM, label final per klip",0.7368,0.50,
+exp25,2026-11-22,"exp22 (MViT-v2-S 30 frame) dengan potongan orang di-zoom 0.8 (persegi menempel tepi atas kotak orang), fold 0 di Kaggle T4",0.8275,0.50,0.7905
+exp28,2026-11-22,Cari kombinasi label 443 klip ragu FAQ10 (7 kelompok x 0/1/alternatif) dengan resep exp21 5 fold; dinilai hanya di 6013 klip tidak ragu dengan label final,0.7695,0.50,
+exp29,2026-11-22,"exp21 dilatih dengan label kombinasi exp28 (RHN menulis sambil memegang=alternatif, US lepas dari jam=0, US baru menyentuh jam=1)",0.7695,0.50,0.7889
+exp27,2026-11-22,"exp22 (MViT-v2-S, dua jendela 16 frame, 30 frame) dilatih dengan seluruh 6456 klip train, label final, 8 epoch",,0.50,
+exp34,2026-11-22,"exp21 + ciri urutan waktu (pose kepala dan tangan, perubahan embedding DINOv2 antar frame) di model LightGBM, label final per klip",0.7392,0.50,
+exp35,2026-11-23,"exp29 (label kombinasi exp28) dengan embedding DINOv2 potongan orang lebih lebar (tepi 30%, dihitung di Colab)",0.7376,0.50,
+exp36,2026-11-23,"exp22 (MViT-v2-S 30 frame, label final) lengkap 5 fold: prediksi test rata-rata 5 model fold, digabung 50:50 dengan exp29 (label kombinasi), threshold dari OOF 5 fold",0.8692,0.60,0.7756
+exp37,2026-11-23,"V-JEPA 2 ViT-L beku (facebook/vjepa2-vitl-fpc64-256), area orang 256x256 dengan ke-30 frame, grid token 15x4x4; attentive probe kecil (1 blok, 1 kueri, 25 epoch, 3 seed) dengan label final; digabung rata dengan MViT 5 fold (exp22_video) dan exp21",0.8269,0.50,
+exp38,2026-11-24,"V-JEPA 2 ViT-L (facebook/vjepa2-vitl-fpc64-256) fine-tune 8 lapis terakhir + attentive pooler 1 kueri, potongan orang 224x224 ke-30 frame sekaligus, label final, kepala bantu 8 perilaku, 4 epoch tetap; Kaggle T4 x2; fold 0 saja",0.8975,0.50,0.8207
+exp41,2026-11-24,"exp38 (V-JEPA 2 ViT-L fine-tune 8 lapis terakhir, ke-30 frame, label final, 4 epoch) dengan kepala bantu 5 kelas (Normal + 4 perilaku cheat) menggantikan 8 perilaku; Kaggle T4 x2; fold 0",0.8892,0.50,
+exp43,2026-11-27,"Gabungan rata-rata 3 model: exp38 fold 0 + exp41 fold 0 + MViT exp22 5 fold, threshold 0,5; tanpa GPU",0.9045,0.50,0.8414
+exp42,2026-11-27,"Resep exp38 persis (V-JEPA 2 ViT-L fine-tune 8 lapis terakhir, ke-30 frame, label final, 4 epoch tetap, seed 42) dilatih dengan seluruh 6456 klip train tanpa validasi; Kaggle T4 x2",,0.50,
+exp44,2026-11-27,"Gabungan rata-rata 4 model: exp38 fold 0 + exp41 fold 0 + exp42 semua data + MViT exp22 5 fold, threshold 0,5; tanpa GPU",,0.50,0.8422
+exp45,2026-11-28,"Resep exp38 dengan V-JEPA 2 ViT-H (facebook/vjepa2-vith-fpc64-256, 32 lapis, 8 terakhir dilatih), ke-30 frame, label final, 4 epoch tetap; Kaggle T4 x2; fold 0",0.9084,0.50,0.8429
+exp46,2026-11-28,Resep exp38 (V-JEPA 2 ViT-L) dengan 6 epoch; Kaggle T4 x2; fold 0,0.8933,0.50,
+exp47,2026-11-29,"Resep exp45 (V-JEPA 2 ViT-H, 8 lapis terakhir dilatih, ke-30 frame, label final, 4 epoch tetap, seed 42) dilatih dengan seluruh 6456 klip train tanpa validasi; Kaggle T4 x2",,0.50,0.8503
